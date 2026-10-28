@@ -79,13 +79,13 @@ export class Ibmdb2Dialect {
     }
 
     static readonly builders = {
-        tableopts() {
+        table() {
             return new OptsBuild<NonNullable<Parameters<typeof Ibmdb2Dialect.tableopts>[0]>>();
         },
-        colopts() {
+        col() {
             return new ColOptsBuilder<NonNullable<Parameters<typeof Ibmdb2Dialect.colopts>[1]>>();
         },
-        indexopts() {
+        idx() {
             return new OptsBuild<NonNullable<Parameters<typeof Ibmdb2Dialect.indexopts>[0]>>();
         }
     }

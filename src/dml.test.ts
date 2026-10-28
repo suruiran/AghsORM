@@ -126,10 +126,6 @@ test("all op methods", () => {
     const calc2 = idCol.minus(amountCol).alias(dummydbctx, "minus_col");
     const calc3 = idCol.multiply(amountCol).alias(dummydbctx, "multiply_col");
     const calc4 = idCol.divide(amountCol).alias(dummydbctx, "divide_col");
-    const calc5 = idCol.mod(amountCol).alias(dummydbctx, "mod_col");
-    const calc6 = idCol.pow(Op.bracket(amountCol.divide(100))).alias(dummydbctx, "pow_col");
-    const calc7 = idCol.lshift(2).alias(dummydbctx, "lshift_col");
-    const calc8 = idCol.rshift(2).alias(dummydbctx, "rshift_col");
 
     const func1 = Op.call("COALESCE", bioCol, "default bio").alias(dummydbctx, "coalesce_col");
     const func2 = Op.call("LENGTH", nameCol).alias(dummydbctx, "name_len");
@@ -138,7 +134,7 @@ test("all op methods", () => {
         condition,
         {
             include: [
-                calc1, calc2, calc3, calc4, calc5, calc6, calc7, calc8,
+                calc1, calc2, calc3, calc4,
                 func1, func2,
             ],
             orderby: [{ field: "id", direction: "ASC" }],

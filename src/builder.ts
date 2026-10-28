@@ -7,7 +7,7 @@ export class OptsBuild<T extends Record<string, any>> {
         this.opts = { ...init };
     }
 
-    set(key: keyof T & string, value: T[keyof T]): this {
+    set<K extends keyof T & string>(key: K, value: T[K]): this {
         this.opts[key] = value;
         return this;
     }
@@ -18,7 +18,7 @@ export class OptsBuild<T extends Record<string, any>> {
 }
 
 export class ColOptsBuilder<E extends Record<string, any>> extends OptsBuild<IDDLColOpts> {
-    ext(key: keyof E & string, value: E[keyof E]): this {
+    ext<K extends keyof E & string>(key: K, value: E[K]): this {
         if (!this.opts.extra) this.opts.extra = {};
         this.opts.extra[key] = value;
         return this;

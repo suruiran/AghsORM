@@ -45,13 +45,13 @@ export class ClickhouseDialect {
     }
 
     static readonly builders = {
-        tableopts() {
+        table() {
             return new OptsBuild<NonNullable<Parameters<typeof ClickhouseDialect.tableopts>[0]>>();
         },
-        colopts() {
+        col() {
             return new ColOptsBuilder<NonNullable<Parameters<typeof ClickhouseDialect.colopts>[1]>>();
         },
-        indexopts() {
+        idx() {
             return new OptsBuild<NonNullable<Parameters<typeof ClickhouseDialect.indexopts>[0]>>();
         }
     };

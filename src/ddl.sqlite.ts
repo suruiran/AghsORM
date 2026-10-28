@@ -55,13 +55,13 @@ export class SqliteDialect {
     };
 
     static readonly builders = {
-        tableopts() {
+        table() {
             return new OptsBuild<NonNullable<Parameters<typeof SqliteDialect.tableopts>[0]>>();
         },
-        colopts() {
+        col() {
             return new ColOptsBuilder<NonNullable<Parameters<typeof SqliteDialect.colopts>[1]>>();
         },
-        indexopts() {
+        idx() {
             return new OptsBuild<NonNullable<Parameters<typeof SqliteDialect.indexopts>[0]>>();
         }
     }

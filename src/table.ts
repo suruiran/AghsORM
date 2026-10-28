@@ -1,6 +1,6 @@
 import { type Fragments, Frags, mksqlfrag, mkvalfrag } from "./frag.js";
 import { lazy } from "./lazy.js";
-import { IOpableItems, ITypedOpableItem, Op } from "./op.js";
+import type { IOpableItems, ITypedOpableItem, Op } from "./op.js";
 import { quotetable, sql, type Value, type Identifier, DBContext } from "./types.js";
 import { opItemToSQL } from "./utils.js";
 import { type ITableDDL } from "./ddl.js";
@@ -28,7 +28,11 @@ type IOrder<T> =
     }
     | (keyof T & string);
 
-const TrueOp = sql`(1 = 1)`.op();
+let __TrueOp: Op | null = null;
+function trueop() {
+    if (!__TrueOp) __TrueOp = sql`(1 = 1)`.op();
+    return __TrueOp;
+}
 
 export interface IOrderOptions<T> {
     orderby?: IOrder<T>[];
@@ -164,7 +168,7 @@ export class SqlTable<T extends { [K in keyof T & string]: Value }> {
         for (const pair of items) {
             const [qk, sf] = this.quote_column_name(pair[0]);
             pair[0] = qk;
-            if (pair[1] instanceof Op) {
+            if (pair[1] instanceof lazy.Op) {
                 pair[1].__updatecol(qk);
             }
             pair[2] = sf;
@@ -179,17 +183,20 @@ export class SqlTable<T extends { [K in keyof T & string]: Value }> {
         let op: Op | null = null;
         for (const [key, value] of Object.entries(record)) {
             let eleop: Op;
-            if (value instanceof Op) {
+            if (value instanceof lazy.Op) {
                 const col = this.field_by_name(key as keyof T & string);
                 value.__updatecol(this._cxt.quote("id", col?.sqlname || key));
                 eleop = value;
             } else {
+                if (typeof value === "undefined") {
+                    continue;
+                }
                 if (value == null) {
                     eleop = this.column(key as any).op().isnull();
                 } else {
                     const [qf, sf] = this.quote_column_name(key);
                     if (sf != null) {
-                        eleop = new Op("EqualInWhereRecord", undefined, undefined, {
+                        eleop = new lazy.Op("EqualInWhereRecord", undefined, undefined, {
                             fmt(tmp) {
                                 tmp.push(Frags.parenthesis.left);
                                 tmp.push(mksqlfrag(qf));
@@ -258,7 +265,7 @@ export class SqlTable<T extends { [K in keyof T & string]: Value }> {
         }
         if (!whereop) {
             if (opts?.allowemptywhere) {
-                whereop = TrueOp;
+                whereop = trueop();
             } else {
                 throw new Error("Where clause is required");
             }
@@ -362,7 +369,7 @@ export class SqlTable<T extends { [K in keyof T & string]: Value }> {
         const size = groupby.length;
         for (const k of groupby) {
             idx++;
-            if (k instanceof Op) {
+            if (k instanceof lazy.Op) {
                 k.tosql(tmp);
             } else {
                 tmp.push(mksqlfrag(this.quote_column_name(k)[0]));
@@ -400,7 +407,7 @@ export class SqlTable<T extends { [K in keyof T & string]: Value }> {
             }
             if (opts.exclude && opts.exclude.length > 0) {
                 _keys = _keys.filter((v) => {
-                    if (v instanceof Op) return true;
+                    if (v instanceof lazy.Op) return true;
                     return !opts.exclude!.includes(v);
                 });
             }
@@ -411,7 +418,7 @@ export class SqlTable<T extends { [K in keyof T & string]: Value }> {
             const size = _keys.length;
             for (const ele of _keys) {
                 idx++;
-                if (ele instanceof Op) {
+                if (ele instanceof lazy.Op) {
                     ele.tosql(tmp);
                 } else {
                     tmp.push(mksqlfrag(this.quote_column_name(ele)[0]));
@@ -468,6 +475,7 @@ export class SqlTable<T extends { [K in keyof T & string]: Value }> {
         opts?: ILimitOptions & IOffsetOptions
     ) {
         if (!opts) return;
+        // TODO dialect impl
         if (opts.limit != null) {
             temp.push(Frags.limit);
             temp.push(mkvalfrag(opts.limit));

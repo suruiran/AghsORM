@@ -35,13 +35,13 @@ export class DuckdbDialect {
     }
 
     static readonly builders = {
-        tableopts() {
+        table() {
             return new OptsBuild<NonNullable<Parameters<typeof DuckdbDialect.tableopts>[0]>>();
         },
-        colopts() {
+        col() {
             return new ColOptsBuilder<NonNullable<Parameters<typeof DuckdbDialect.colopts>[1]>>();
         },
-        indexopts() {
+        idx() {
             return new OptsBuild<NonNullable<Parameters<typeof DuckdbDialect.indexopts>[0]>>();
         }
     }
@@ -90,7 +90,7 @@ export class DuckdbDialect {
         opts?: {
             start?: number | bigint;
             incr?: number | bigint;
-            maxval: number | bigint;
+            maxval?: number | bigint;
             cycle?: boolean;
         }
     ): Fragments {

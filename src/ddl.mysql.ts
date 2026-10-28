@@ -139,13 +139,13 @@ export class MysqlDialect {
     };
 
     static readonly builders = {
-        tableopts() {
+        table() {
             return new OptsBuild<NonNullable<Parameters<typeof MysqlDialect.tableopts>[0]>>();
         },
-        colopts() {
+        col() {
             return new ColOptsBuilder<NonNullable<Parameters<typeof MysqlDialect.colopts>[1]>>();
         },
-        indexopts() {
+        idx() {
             return new OptsBuild<NonNullable<Parameters<typeof MysqlDialect.indexopts>[0]>>();
         }
     }
@@ -181,8 +181,8 @@ function mysqltext(base: string) {
 
 function decimal(base: string) {
     return (opts?: { precision?: number; scale?: number; unsigned?: boolean }) => {
-        if (!opts || !opts.precision) return base;
+        if (!opts || !opts.precision) return mysqlint(base)({ unsigned: opts?.unsigned ?? false });
         if (opts?.scale == null) return `${base}(${opts?.precision})`;
-        return mysqlint(`${base}(${opts?.precision}, ${opts?.scale})`)({ unsigned: opts?.unsigned || false })
+        return mysqlint(`${base}(${opts?.precision}, ${opts?.scale})`)({ unsigned: opts?.unsigned ?? false })
     }
 }

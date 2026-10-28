@@ -58,13 +58,13 @@ export class PostgreSQLDialect {
     }
 
     static readonly builders = {
-        tableopts() {
+        table() {
             return new OptsBuild<NonNullable<Parameters<typeof PostgreSQLDialect.tableopts>[0]>>();
         },
-        colopts() {
+        col() {
             return new ColOptsBuilder<NonNullable<Parameters<typeof PostgreSQLDialect.colopts>[1]>>();
         },
-        indexopts() {
+        idx() {
             return new OptsBuild<NonNullable<Parameters<typeof PostgreSQLDialect.indexopts>[0]>>();
         }
     };

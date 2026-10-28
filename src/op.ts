@@ -69,6 +69,7 @@ function join(
 function updatelocal(local: any, val: any, ws?: WeakSet<any>) {
     if (!local) return;
     if (typeof local !== "object") return;
+    if (local instanceof lazy.SqlTable) return;
 
     if (ws && ws.has(local)) {
         return;
@@ -343,7 +344,7 @@ export class Op {
         left: ITypedOpableItem<number | bigint>,
         right: ITypedOpableItem<number | bigint>
     ) {
-        return new Op("+", left, right);
+        return new Op("+", left, right, { bracket: true });
     }
 
     plus(right: ITypedOpableItem<number | bigint>): Op {
@@ -354,7 +355,7 @@ export class Op {
         left: ITypedOpableItem<number | bigint>,
         right: ITypedOpableItem<number | bigint>
     ) {
-        return new Op("-", left, right);
+        return new Op("-", left, right, { bracket: true });
     }
 
     minus(right: ITypedOpableItem<number | bigint>): Op {
@@ -365,7 +366,7 @@ export class Op {
         left: ITypedOpableItem<number | bigint>,
         right: ITypedOpableItem<number | bigint>
     ) {
-        return new Op("*", left, right);
+        return new Op("*", left, right, { bracket: true });
     }
 
     multiply(right: ITypedOpableItem<number | bigint>): Op {
@@ -376,55 +377,11 @@ export class Op {
         left: ITypedOpableItem<number | bigint>,
         right: ITypedOpableItem<number | bigint>
     ) {
-        return new Op("/", left, right);
+        return new Op("/", left, right, { bracket: true });
     }
 
     divide(right: ITypedOpableItem<number | bigint>): Op {
         return Op.divide(this, right);
-    }
-
-    static mod(
-        left: ITypedOpableItem<number | bigint>,
-        right: ITypedOpableItem<number | bigint>
-    ) {
-        return new Op("%", left, right);
-    }
-
-    mod(right: ITypedOpableItem<number | bigint>): Op {
-        return Op.mod(this, right);
-    }
-
-    static pow(
-        left: ITypedOpableItem<number | bigint>,
-        right: ITypedOpableItem<number | bigint>
-    ) {
-        return new Op("^", left, right);
-    }
-
-    pow(right: ITypedOpableItem<number | bigint>): Op {
-        return Op.pow(this, right);
-    }
-
-    static lshift(
-        left: ITypedOpableItem<number | bigint>,
-        right: ITypedOpableItem<number | bigint>
-    ) {
-        return new Op("<<", left, right);
-    }
-
-    lshift(right: ITypedOpableItem<number | bigint>): Op {
-        return Op.lshift(this, right);
-    }
-
-    static rshift(
-        left: ITypedOpableItem<number | bigint>,
-        right: ITypedOpableItem<number | bigint>
-    ) {
-        return new Op(">>", left, right);
-    }
-
-    rshift(right: ITypedOpableItem<number | bigint>): Op {
-        return Op.rshift(this, right);
     }
 
     static call(funcname: string, ...args: IOpableItems[]) {

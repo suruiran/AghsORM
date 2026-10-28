@@ -24,11 +24,11 @@ function mark(v: Fragment): Fragment {
 }
 
 export function mksqlfrag(v: string, kind?: "id" | "stringliteral" | undefined): Fragment {
-    return mark({ $kind: "sql", sql: v, sqlkind: kind })
+    return mark({ $kind: "sql", sql: v, sqlkind: kind });
 }
 
 export function mkvalfrag(v: Value, field?: ISQLColumn | null): Fragment {
-    return mark({ $kind: "value", value: v, field: field as null })
+    return mark({ $kind: "value", value: v, field: field ?? null });
 }
 
 export function isfrag(obj: any): boolean {
