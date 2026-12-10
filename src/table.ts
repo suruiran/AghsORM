@@ -50,7 +50,7 @@ interface IAllowEmptyWhereOptions {
     allowemptywhere?: boolean;
 }
 
-interface ITableOptions<T extends { [K in keyof T & string]: Value }> {
+export interface ITableOptions<T extends { [K in keyof T & string]: Value }> {
     schema: string;
     sqlschema?: string;
     name: string;
@@ -58,6 +58,8 @@ interface ITableOptions<T extends { [K in keyof T & string]: Value }> {
     fields: ISQLColumn[];
     ddl: ITableDDL<keyof T & string>;
 }
+
+export type TableRef = Pick<ITableOptions<any>, "schema" | "name">;
 
 export class SqlTable<T extends { [K in keyof T & string]: Value }> {
     /** @internal */
